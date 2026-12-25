@@ -381,3 +381,4 @@
     const intervalId = setInterval(jalankanSesuaiHalaman, 300);
     setTimeout(() => clearInterval(intervalId), 15000);
 })();
+*/
