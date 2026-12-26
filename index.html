@@ -3,79 +3,181 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulasi MinerbaOne — Pasang Bookmark</title>
+    <title>Simulasi MinerbaOne (v2.3) — Pemasangan Bookmarklet</title>
     <style>
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body {
-            background: #f4f6f9; color: #1e293b; margin: 0; min-height: 100vh;
-            display: flex; align-items: center; justify-content: center; padding: 20px;
+            background: #f1f5f9; color: #1e293b; margin: 0; min-height: 100vh;
+            display: flex; align-items: center; justify-content: center; padding: 24px 16px;
         }
         .card {
-            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
-            max-width: 540px; width: 100%; padding: 32px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06); text-align: center;
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
+            max-width: 620px; width: 100%; padding: 32px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
         }
-        h1 { margin: 0 0 8px; font-size: 21px; color: #0f4c5c; }
-        p { margin: 0 0 24px; font-size: 14px; color: #64748b; line-height: 1.55; }
-        .action-area {
-            display: flex; flex-direction: column; align-items: center; gap: 12px;
+        .header { text-align: center; margin-bottom: 22px; }
+        .version-badge {
+            display: inline-block; background: #e6f4f1; color: #0f4c5c;
+            font-size: 12px; font-weight: 700; padding: 4px 12px;
+            border-radius: 999px; margin-bottom: 10px; letter-spacing: 0.3px;
         }
-        .drag-btn {
-            display: inline-flex; align-items: center; gap: 8px;
-            background: #0f4c5c; color: #ffffff; text-decoration: none;
-            font-weight: 700; font-size: 15px; padding: 14px 28px;
-            border-radius: 10px; cursor: grab;
-            box-shadow: 0 4px 12px rgba(15, 76, 92, 0.28);
-            transition: transform 0.15s, background 0.15s;
+        h1 { margin: 0 0 8px; font-size: 22px; color: #0f2942; }
+        .subtitle { margin: 0; font-size: 14px; color: #64748b; line-height: 1.55; }
+        .security-pills {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+            margin: 16px 0 24px;
         }
-        .drag-btn:hover { background: #0a3642; transform: translateY(-1px); }
-        .drag-btn:active { cursor: grabbing; }
-        .alt-btn {
-            background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
-            font-weight: 600; font-size: 13px; padding: 9px 16px;
-            border-radius: 8px; cursor: pointer;
+        .pill {
+            background: #f8fafc; border: 1px solid #e2e8f0; color: #475569;
+            font-size: 12px; font-weight: 500; padding: 5px 11px; border-radius: 8px;
         }
-        .alt-btn:hover { background: #e2e8f0; }
-        .guide {
-            text-align: left; background: #f8fafc; border: 1px solid #e2e8f0;
-            border-radius: 10px; padding: 16px 20px; margin-top: 24px; font-size: 13px;
+        .action-panel {
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+            padding: 20px; text-align: center;
         }
-        .guide ol { margin: 8px 0 0; padding-left: 18px; color: #334155; line-height: 1.7; }
-        .alert-box {
-            display: none; margin-top: 14px; padding: 12px 14px; border-radius: 8px;
-            background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
+        .btn-group {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+        }
+        .primary-btn {
+            background: #0f4c5c; color: #ffffff; border: none;
+            font-weight: 700; font-size: 15px; padding: 13px 24px;
+            border-radius: 10px; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(15, 76, 92, 0.25);
+            transition: background 0.15s, transform 0.1s;
+        }
+        .primary-btn:hover { background: #0a3642; transform: translateY(-1px); }
+        .primary-btn:active { transform: translateY(0); }
+        .secondary-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #ffffff; color: #0f4c5c; border: 1px solid #cbd5e1;
+            font-weight: 600; font-size: 14px; padding: 12px 18px;
+            border-radius: 10px; text-decoration: none; cursor: pointer;
+            transition: background 0.15s;
+        }
+        .secondary-btn:hover { background: #f1f5f9; }
+        .status-box {
+            display: none; margin-top: 14px; padding: 12px 14px; border-radius: 9px;
             font-size: 13px; text-align: left; line-height: 1.5;
+        }
+        .status-success {
+            background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
+        }
+        .status-warn {
+            background: #fffbeb; color: #92400e; border: 1px solid #fde68a;
+        }
+        .manual-wrap {
+            display: none; margin-top: 12px; text-align: left;
+        }
+        .manual-wrap textarea {
+            width: 100%; height: 74px; padding: 8px 10px; font-size: 11px;
+            font-family: monospace; border: 1px solid #cbd5e1; border-radius: 8px;
+            background: #ffffff; color: #334155; resize: none;
+        }
+        .browser-section { margin-top: 24px; }
+        .browser-title {
+            font-size: 14px; font-weight: 700; color: #0f2942; margin-bottom: 10px;
+        }
+        .tabs {
+            display: flex; gap: 6px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px;
+        }
+        .tab-btn {
+            background: none; border: none; border-bottom: 2px solid transparent;
+            padding: 8px 14px; font-size: 13px; font-weight: 600; color: #64748b;
+            cursor: pointer; margin-bottom: -1px;
+        }
+        .tab-btn.active {
+            color: #0f4c5c; border-bottom-color: #0f4c5c;
+        }
+        .tab-content {
+            display: none; background: #f8fafc; border: 1px solid #e2e8f0;
+            border-radius: 10px; padding: 16px 20px; font-size: 13px;
+        }
+        .tab-content.active { display: block; }
+        .tab-content ol {
+            margin: 0; padding-left: 18px; color: #334155; line-height: 1.75;
         }
         kbd {
             background: #e2e8f0; border-radius: 4px; padding: 1px 6px;
             font-size: 12px; font-family: monospace; color: #0f172a;
         }
+        .footer-note {
+            margin-top: 18px; font-size: 12px; color: #64748b; text-align: center; line-height: 1.5;
+        }
     </style>
 </head>
 <body>
 <div class="card">
-    <h1>Simulasi MinerbaOne (v2.2)</h1>
-    <p>Tarik tombol di bawah ini ke bilah Bookmark bagian atas browser Anda agar langsung tertanam.</p>
-
-    <div class="action-area">
-        <a id="bookmarkletBtn" class="drag-btn" href="#">+ Simulasi MinerbaOne</a>
-        <button id="copyBtn" class="alt-btn" type="button">Atau Klik untuk Salin Kode Bookmark</button>
+    <div class="header">
+        <span class="version-badge">VERSI 2.3 • TANPA DRAG &amp; DROP</span>
+        <h1>Simulasi Pencarian MinerbaOne</h1>
+        <p class="subtitle">Salin kode bookmarklet dalam satu klik, tempel ke Bookmark browser, lalu jalankan di halaman resmi MinerbaOne.</p>
     </div>
 
-    <div id="alertBox" class="alert-box"></div>
+    <div class="security-pills">
+        <span class="pill">⏱ Masa Aktif Maks. 60 Menit</span>
+        <span class="pill">🔄 Reset saat Reload / Tutup Tab</span>
+        <span class="pill">🔒 Tidak Mengubah Server / DB</span>
+    </div>
 
-    <div class="guide">
-        <strong>Cara Tanam &amp; Pakai:</strong>
-        <ol>
-            <li><b>Hapus bookmark lama</b> di Bilah Bookmark, lalu <b>tarik (drag)</b> tombol <b>+ Simulasi MinerbaOne</b> di atas ke Bilah Bookmark.</li>
-            <li>Buka <a href="https://minerbaone.esdm.go.id/publik/badan-usaha" target="_blank">minerbaone.esdm.go.id/publik/badan-usaha</a>.</li>
-            <li>Klik bookmark <b>+ Simulasi MinerbaOne</b> (pastikan muncul notifikasi <b>v2.2</b>), ketik <b>kurniawan</b>, lalu klik <b>Detail</b>.</li>
-        </ol>
+    <div class="action-panel">
+        <div class="btn-group">
+            <button id="copyBtn" class="primary-btn" type="button">Salin Kode Bookmarklet (v2.3)</button>
+            <a class="secondary-btn" href="https://minerbaone.esdm.go.id/publik/badan-usaha" target="_blank" rel="noopener">Buka MinerbaOne ↗</a>
+        </div>
+
+        <div id="statusBox" class="status-box"></div>
+
+        <div id="manualWrap" class="manual-wrap">
+            <div style="font-size:12px;color:#475569;margin-bottom:4px;">Jika browser memblokir salin otomatis, tekan <kbd>Ctrl</kbd>+<kbd>C</kbd> pada kotak di bawah:</div>
+            <textarea id="manualCode" readonly></textarea>
+        </div>
+    </div>
+
+    <div class="browser-section">
+        <div class="browser-title">Panduan Pemasangan Bookmarklet:</div>
+        <div class="tabs">
+            <button class="tab-btn active" type="button" data-tab="chrome">Google Chrome</button>
+            <button class="tab-btn" type="button" data-tab="edge">Microsoft Edge</button>
+            <button class="tab-btn" type="button" data-tab="opera">Opera</button>
+        </div>
+
+        <div id="tab-chrome" class="tab-content active">
+            <ol>
+                <li>Klik tombol <b>Salin Kode Bookmarklet (v2.3)</b> di atas dan pastikan muncul status terverifikasi.</li>
+                <li>Tekan <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> untuk menampilkan <b>Bilah Bookmark</b> di bawah kotak alamat.</li>
+                <li>Klik kanan pada area kosong di Bilah Bookmark &rarr; pilih <b>Add page...</b> (Tambahkan halaman).</li>
+                <li>Isi <b>Name</b>: <code>Simulasi MinerbaOne</code>, tempel (<kbd>Ctrl</kbd> + <kbd>V</kbd>) ke kolom <b>URL</b>, lalu klik <b>Save</b>.</li>
+            </ol>
+        </div>
+
+        <div id="tab-edge" class="tab-content">
+            <ol>
+                <li>Klik tombol <b>Salin Kode Bookmarklet (v2.3)</b> di atas dan pastikan muncul status terverifikasi.</li>
+                <li>Tekan <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> untuk menampilkan <b>Bilah Favorit (Favorites bar)</b>.</li>
+                <li>Klik kanan pada Bilah Favorit &rarr; pilih <b>Add page</b> (Tambahkan halaman).</li>
+                <li>Isi <b>Name</b>: <code>Simulasi MinerbaOne</code>, tempel (<kbd>Ctrl</kbd> + <kbd>V</kbd>) ke kolom <b>URL</b>, lalu klik <b>Save</b>.</li>
+            </ol>
+        </div>
+
+        <div id="tab-opera" class="tab-content">
+            <ol>
+                <li>Klik tombol <b>Salin Kode Bookmarklet (v2.3)</b> di atas dan pastikan muncul status terverifikasi.</li>
+                <li>Tekan <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> untuk menampilkan <b>Bilah Bookmark</b> di bagian atas Opera.</li>
+                <li>Klik kanan pada Bilah Bookmark &rarr; pilih <b>Add site</b> (atau buka <code>opera://bookmarks</code> &rarr; <b>Add bookmark</b>).</li>
+                <li>Isi <b>Name</b>: <code>Simulasi MinerbaOne</code>, tempel (<kbd>Ctrl</kbd> + <kbd>V</kbd>) ke kolom <b>Address / URL</b>, lalu klik <b>Save</b>.</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        <b>Cara Pakai:</b> Buka <code>minerbaone.esdm.go.id/publik/badan-usaha</code> &rarr; klik bookmark <b>Simulasi MinerbaOne</b> &rarr; ketik <b>kurn</b> / <b>kurni</b> / <b>kurnia</b> / <b>kurniawan</b> di kolom pencarian.
     </div>
 </div>
 
 <script>
     function minerbaSimulationPayload() {
+        var DURASI_MS = 60 * 60 * 1000;
+
         function tampilkanNotifikasi(pesan) {
             var lama = document.getElementById('sim-toast-minerba');
             if (lama) lama.remove();
@@ -88,7 +190,11 @@
             setTimeout(function () {
                 toast.style.opacity = '0';
                 setTimeout(function () { toast.remove(); }, 300);
-            }, 2200);
+            }, 2500);
+        }
+
+        function sudahKedaluwarsa() {
+            return typeof window.__MINERBA_SIM_EXPIRES_AT === 'number' && Date.now() >= window.__MINERBA_SIM_EXPIRES_AT;
         }
 
         var URL_LISTING_PATH = '/publik/badan-usaha';
@@ -188,6 +294,9 @@
             var infoEl = container.querySelector('.dt-info, .dataTables_info');
             if (infoEl) {
                 var teks = infoEl.textContent.trim();
+                if (!infoEl.dataset.originalText) {
+                    infoEl.dataset.originalText = teks;
+                }
                 if (teks !== infoEl.dataset.adjustedText) {
                     var m = teks.match(/Menampilkan data (\d+) sampai (\d+) dari (\d+) data/i);
                     var teksBaru = 'Menampilkan data 1 sampai ' + jumlahBaris + ' dari ' + jumlahBaris + ' data';
@@ -218,7 +327,13 @@
         }
 
         function prosesListing() {
+            if (!window.__MINERBA_SIM_ACTIVE) return;
+            if (sudahKedaluwarsa()) {
+                hentikanSimulasi('Masa simulasi 60 menit telah berakhir');
+                return;
+            }
             if (document.getElementById('virtual-detail-container')) return;
+
             var input = document.querySelector('#dt-search-0, input[placeholder="Nama Badan Usaha"]');
             var table = document.querySelector('#DataTables_Table_0, table');
             var tbody = table ? table.querySelector('tbody') : null;
@@ -228,8 +343,15 @@
 
             var kataCocok = ambilKataKunciCocok(input.value);
             if (!kataCocok) {
+                tbody.querySelectorAll('tr[data-simulated="true"]').forEach(function (r) { r.remove(); });
                 var infoEl = document.querySelector('.dt-info, .dataTables_info');
-                if (infoEl) delete infoEl.dataset.adjustedText;
+                if (infoEl) {
+                    if (infoEl.dataset.originalText) {
+                        infoEl.textContent = infoEl.dataset.originalText;
+                    }
+                    delete infoEl.dataset.adjustedText;
+                    delete infoEl.dataset.originalText;
+                }
                 return;
             }
 
@@ -281,7 +403,6 @@
             perbaruiFooter(table, semuaBaris.length);
         }
 
-        /* Menemukan bar header atas (logo Minerbaone) agar semua blok konten di bawahnya bisa disembunyikan utuh */
         function cariBarLogoAtas() {
             var topBar = document.querySelector('header, nav');
             if (!topBar) {
@@ -299,6 +420,10 @@
         }
 
         function bukaDetailVirtual(ubahHistory) {
+            if (!window.__MINERBA_SIM_ACTIVE || sudahKedaluwarsa()) {
+                hentikanSimulasi('Masa simulasi 60 menit telah berakhir');
+                return;
+            }
             if (document.getElementById('virtual-detail-container')) return;
 
             var topBar = cariBarLogoAtas();
@@ -306,7 +431,6 @@
 
             window.__MINERBA_SCROLL_Y = window.scrollY;
 
-            /* Sembunyikan seluruh elemen saudara di bawah bar logo Minerbaone */
             var siblings = Array.prototype.slice.call(hostParent.children);
             for (var i = 0; i < siblings.length; i++) {
                 var el = siblings[i];
@@ -362,7 +486,6 @@
                     '</div>' +
                 '</div>' +
 
-                /* Card 1: Informasi Badan Usaha (2 Kolom Sejajar Persis Asli) */
                 '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:22px 28px;margin-bottom:22px;">' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f1f5f9;padding-bottom:14px;margin-bottom:20px;">' +
                         '<span style="font-weight:700;font-size:15px;color:#0f2942;">Informasi Badan Usaha</span>' +
@@ -404,7 +527,6 @@
                     '</div>' +
                 '</div>' +
 
-                /* Card 2: Susunan Direksi dan Komisaris */
                 '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:22px 28px;margin-bottom:22px;">' +
                     '<div style="font-weight:700;font-size:15px;color:#0f2942;">Susunan Direksi dan Komisaris</div>' +
                     '<div style="font-size:12px;color:#64748b;margin:3px 0 16px;">Data Susunan Kepengurusan yang masih menjabat</div>' +
@@ -422,7 +544,6 @@
                     '</div>' +
                 '</div>' +
 
-                /* Card 3: Pemegang Kepemilikan Saham */
                 '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:22px 28px;margin-bottom:22px;">' +
                     '<div style="font-weight:700;font-size:15px;color:#0f2942;">Pemegang Kepemilikan Saham</div>' +
                     '<div style="font-size:12px;color:#64748b;margin:3px 0 16px;">Data Pemegang Saham</div>' +
@@ -440,7 +561,6 @@
                     '</div>' +
                 '</div>' +
 
-                /* Card 4: Daftar Perizinan */
                 '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:22px 28px;">' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f1f5f9;padding-bottom:14px;margin-bottom:16px;">' +
                         '<span style="font-weight:700;font-size:15px;color:#0f2942;">Daftar Perizinan</span>' +
@@ -490,11 +610,46 @@
             window.scrollTo({ top: window.__MINERBA_SCROLL_Y || 0, behavior: 'instant' });
         }
 
+        function hentikanSimulasi(alasan) {
+            if (window.__MINERBA_SIM_TIMER) {
+                clearInterval(window.__MINERBA_SIM_TIMER);
+                window.__MINERBA_SIM_TIMER = null;
+            }
+            if (window.__MINERBA_SIM_OBSERVER) {
+                window.__MINERBA_SIM_OBSERVER.disconnect();
+                window.__MINERBA_SIM_OBSERVER = null;
+            }
+            window.__MINERBA_SIM_ACTIVE = false;
+            window.__MINERBA_SIM_EXPIRES_AT = 0;
+
+            tutupDetailVirtual(window.location.pathname.indexOf('/detail/611426550646182093') !== -1);
+            document.querySelectorAll('tr[data-simulated="true"]').forEach(function (r) { r.remove(); });
+
+            var infoEl = document.querySelector('.dt-info, .dataTables_info');
+            if (infoEl) {
+                if (infoEl.dataset.originalText) {
+                    infoEl.textContent = infoEl.dataset.originalText;
+                }
+                delete infoEl.dataset.adjustedText;
+                delete infoEl.dataset.originalText;
+            }
+
+            if (alasan) {
+                tampilkanNotifikasi(alasan);
+            }
+        }
+
         function resetKeTampilanAwal() {
             tutupDetailVirtual(false);
             document.querySelectorAll('tr[data-simulated="true"]').forEach(function (r) { r.remove(); });
             var infoEl = document.querySelector('.dt-info, .dataTables_info');
-            if (infoEl) delete infoEl.dataset.adjustedText;
+            if (infoEl) {
+                if (infoEl.dataset.originalText) {
+                    infoEl.textContent = infoEl.dataset.originalText;
+                }
+                delete infoEl.dataset.adjustedText;
+                delete infoEl.dataset.originalText;
+            }
 
             var input = document.querySelector('#dt-search-0, input[placeholder="Nama Badan Usaha"]');
             if (input && input.value !== '') {
@@ -505,10 +660,21 @@
             }
         }
 
-        if (!window.__MINERBA_SIM_ACTIVE) {
-            window.__MINERBA_SIM_ACTIVE = true;
+        window.__MINERBA_SIM_EXPIRES_AT = Date.now() + DURASI_MS;
+        window.__MINERBA_SIM_ACTIVE = true;
+
+        if (window.__MINERBA_SIM_TIMER) clearInterval(window.__MINERBA_SIM_TIMER);
+        window.__MINERBA_SIM_TIMER = setInterval(function () {
+            if (sudahKedaluwarsa()) {
+                hentikanSimulasi('Masa simulasi 60 menit telah berakhir');
+            }
+        }, 5000);
+
+        if (!window.__MINERBA_LISTENERS_BOUND) {
+            window.__MINERBA_LISTENERS_BOUND = true;
 
             document.addEventListener('click', function (e) {
+                if (!window.__MINERBA_SIM_ACTIVE) return;
                 var btn = e.target.closest('a, button');
                 var simRow = e.target.closest('tr[data-simulated="true"]');
                 if (btn && simRow) {
@@ -519,6 +685,7 @@
             }, true);
 
             window.addEventListener('popstate', function () {
+                if (!window.__MINERBA_SIM_ACTIVE) return;
                 if (window.location.pathname.indexOf('/detail/611426550646182093') !== -1) {
                     bukaDetailVirtual(false);
                 } else {
@@ -526,37 +693,99 @@
                 }
             });
 
-            var observer = new MutationObserver(function () { prosesListing(); });
-            observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-
             document.addEventListener('input', function (e) {
+                if (!window.__MINERBA_SIM_ACTIVE) return;
                 if (e.target && (e.target.id === 'dt-search-0' || e.target.placeholder === 'Nama Badan Usaha')) {
                     setTimeout(prosesListing, 150);
                 }
             });
+
+            window.addEventListener('pagehide', function () {
+                if (window.__MINERBA_SIM_TIMER) clearInterval(window.__MINERBA_SIM_TIMER);
+                if (window.__MINERBA_SIM_OBSERVER) window.__MINERBA_SIM_OBSERVER.disconnect();
+            });
         }
 
+        if (window.__MINERBA_SIM_OBSERVER) window.__MINERBA_SIM_OBSERVER.disconnect();
+        window.__MINERBA_SIM_OBSERVER = new MutationObserver(function () { prosesListing(); });
+        window.__MINERBA_SIM_OBSERVER.observe(document.body, { childList: true, subtree: true, characterData: true });
+
         resetKeTampilanAwal();
-        tampilkanNotifikasi('Mode Simulasi MinerbaOne Aktif (v2.2)');
+        tampilkanNotifikasi('Mode Simulasi MinerbaOne Aktif (v2.3 • Maks. 60 Menit)');
     }
 
     var bookmarkletHref = 'javascript:' + encodeURIComponent('(' + minerbaSimulationPayload.toString() + ')();');
-    var btnEl = document.getElementById('bookmarkletBtn');
     var copyBtn = document.getElementById('copyBtn');
-    var alertBox = document.getElementById('alertBox');
+    var statusBox = document.getElementById('statusBox');
+    var manualWrap = document.getElementById('manualWrap');
+    var manualCode = document.getElementById('manualCode');
 
-    btnEl.setAttribute('href', bookmarkletHref);
+    manualCode.value = bookmarkletHref;
 
-    btnEl.addEventListener('click', function (e) {
-        e.preventDefault();
-        alertBox.style.display = 'block';
-        alertBox.innerHTML = '<strong>Cara cepat:</strong> Jangan diklik kiri di halaman ini. <b>Tarik (drag)</b> tombol <b>+ Simulasi MinerbaOne</b> ke Bilah Bookmark di atas browser Anda (tekan <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> jika bilah belum terlihat).';
-    });
+    async function salinDanVerifikasi() {
+        var berhasil = false;
+        var metode = '';
 
-    copyBtn.addEventListener('click', async function () {
-        await navigator.clipboard.writeText(bookmarkletHref);
-        alertBox.style.display = 'block';
-        alertBox.innerHTML = '<strong>Kode bookmarklet berhasil disalin!</strong><br>1. Tekan <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> untuk memunculkan Bilah Bookmark.<br>2. Klik kanan pada Bilah Bookmark &rarr; pilih <b>Add page...</b>.<br>3. Isi Name: <b>+ Simulasi MinerbaOne</b>, tempel (<kbd>Ctrl</kbd>+<kbd>V</kbd>) ke kolom <b>URL</b>, lalu klik <b>Save</b>.';
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(bookmarkletHref);
+                berhasil = true;
+                metode = 'Clipboard API';
+
+                try {
+                    var isiTerbaca = await navigator.clipboard.readText();
+                    if (isiTerbaca && isiTerbaca !== bookmarkletHref) {
+                        berhasil = false;
+                    } else if (isiTerbaca === bookmarkletHref) {
+                        metode = 'Clipboard API (Terbaca Ulang)';
+                    }
+                } catch (eRead) {
+                    /* Izin readText opsional; writeText sudah sukses */
+                }
+            }
+        } catch (err) {
+            berhasil = false;
+        }
+
+        if (!berhasil) {
+            manualWrap.style.display = 'block';
+            manualCode.focus();
+            manualCode.select();
+            manualCode.setSelectionRange(0, bookmarkletHref.length);
+            try {
+                berhasil = document.execCommand('copy') && manualCode.value === bookmarkletHref;
+                if (berhasil) metode = 'Fallback Copy';
+            } catch (err2) {
+                berhasil = false;
+            }
+        }
+
+        statusBox.style.display = 'block';
+        if (berhasil) {
+            statusBox.className = 'status-box status-success';
+            statusBox.innerHTML = '<strong>✓ Berhasil Disalin &amp; Terverifikasi (' + bookmarkletHref.length + ' karakter)</strong><br>Kode bookmarklet <b>v2.3</b> siap ditempel (<kbd>Ctrl</kbd>+<kbd>V</kbd>) ke kolom URL Bookmark Anda.';
+            copyBtn.textContent = '✓ Tersalin & Terverifikasi (v2.3)';
+            setTimeout(function () {
+                copyBtn.textContent = 'Salin Kode Bookmarklet (v2.3)';
+            }, 3500);
+        } else {
+            manualWrap.style.display = 'block';
+            manualCode.focus();
+            manualCode.select();
+            statusBox.className = 'status-box status-warn';
+            statusBox.innerHTML = '<strong>⚠ Penyalinan Otomatis Dibatasi Browser</strong><br>Silakan tekan <kbd>Ctrl</kbd>+<kbd>C</kbd> pada kotak kode yang sudah terseleksi di bawah ini.';
+        }
+    }
+
+    copyBtn.addEventListener('click', salinDanVerifikasi);
+
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+            document.querySelectorAll('.tab-content').forEach(function (c) { c.classList.remove('active'); });
+            btn.classList.add('active');
+            document.getElementById('tab-' + btn.getAttribute('data-tab')).classList.add('active');
+        });
     });
 </script>
 </body>
