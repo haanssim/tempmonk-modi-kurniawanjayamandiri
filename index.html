@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pasang Simulasi MinerbaOne</title>
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body {
+            background: #f4f6f9; color: #1e293b; margin: 0; min-height: 100vh;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+        .card {
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+            max-width: 520px; width: 100%; padding: 28px 32px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06); text-align: center;
+        }
+        h1 { margin: 0 0 8px; font-size: 20px; color: #0f4c5c; }
+        p { margin: 0 0 22px; font-size: 14px; color: #64748b; line-height: 1.5; }
+        .bookmark-btn {
+            display: inline-block; background: #0f4c5c; color: #ffffff;
+            text-decoration: none; font-weight: 600; font-size: 15px;
+            padding: 12px 24px; border-radius: 8px; cursor: grab;
+            box-shadow: 0 2px 6px rgba(15, 76, 92, 0.25); transition: background 0.15s;
+        }
+        .bookmark-btn:hover { background: #0a3642; }
+        .steps {
+            text-align: left; background: #f8fafc; border: 1px solid #e2e8f0;
+            border-radius: 8px; padding: 14px 18px; margin-top: 22px; font-size: 13px;
+        }
+        .steps ol { margin: 6px 0 0; padding-left: 18px; color: #334155; line-height: 1.6; }
+        .notice {
+            display: none; margin-top: 14px; padding: 10px 12px; border-radius: 6px;
+            background: #fff3cd; color: #664d03; border: 1px solid #ffecb5; font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Simulasi MinerbaOne</h1>
+    <p>Simpan tombol di bawah ini ke Bookmark browser Anda untuk mengaktifkan simulasi tanpa Tampermonkey.</p>
+
+    <!-- Link siap-bookmark yang otomatis mengarah ke simulasi.js -->
+    <a id="bookmarkletLink" class="bookmark-btn" href="#">Simulasi MinerbaOne</a>
+
+    <div id="noticeBox" class="notice">
+        Jangan diklik kiri di halaman ini. <strong>Klik kanan</strong> pada tombol di atas lalu pilih <strong>Bookmark Link (Markahi Tautan)</strong>, atau <strong>tarik (drag)</strong> ke bilah Bookmark atas.
+    </div>
+
+    <div class="steps">
+        <strong>Cara Pasang &amp; Pakai:</strong>
+        <ol>
+            <li><strong>Klik kanan</strong> tombol <b>Simulasi MinerbaOne</b> di atas &rarr; pilih <b>Bookmark Link</b> (atau tarik langsung ke bilah Bookmark browser).</li>
+            <li>Buka <a href="https://minerbaone.esdm.go.id/publik/badan-usaha" target="_blank">minerbaone.esdm.go.id/publik/badan-usaha</a>.</li>
+            <li>Klik bookmark <b>Simulasi MinerbaOne</b> yang sudah tersimpan, lalu ketik <b>kurniawan</b> di kolom pencarian.</li>
+        </ol>
+    </div>
+</div>
+
+<script>
+    // Otomatis membentuk link bookmarklet dari lokasi GitHub Pages saat ini
+    const scriptUrl = new URL('simulasi.js', window.location.href).href;
+    const bookmarkletHref = `javascript:(function(){var s=document.createElement('script');s.src='${scriptUrl}?t='+Date.now();document.body.appendChild(s);})();`;
+
+    const linkEl = document.getElementById('bookmarkletLink');
+    linkEl.setAttribute('href', bookmarkletHref);
+
+    // Mencegah klik kiri di halaman installer agar pengguna menyimpannya sebagai bookmark
+    linkEl.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.getElementById('noticeBox').style.display = 'block';
+    });
+</script>
+</body>
+</html>
