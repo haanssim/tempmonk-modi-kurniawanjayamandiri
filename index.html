@@ -12,11 +12,12 @@
         }
         .card {
             background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
-            max-width: 520px; width: 100%; padding: 28px 32px;
+            max-width: 560px; width: 100%; padding: 28px 32px;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06); text-align: center;
         }
         h1 { margin: 0 0 8px; font-size: 20px; color: #0f4c5c; }
-        p { margin: 0 0 22px; font-size: 14px; color: #64748b; line-height: 1.5; }
+        p { margin: 0 0 20px; font-size: 14px; color: #64748b; line-height: 1.5; }
+        .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
         .bookmark-btn {
             display: inline-block; background: #0f4c5c; color: #ffffff;
             text-decoration: none; font-weight: 600; font-size: 15px;
@@ -24,51 +25,94 @@
             box-shadow: 0 2px 6px rgba(15, 76, 92, 0.25); transition: background 0.15s;
         }
         .bookmark-btn:hover { background: #0a3642; }
+        .copy-btn {
+            background: #ffffff; color: #0f4c5c; border: 1px solid #0f4c5c;
+            font-weight: 600; font-size: 14px; padding: 12px 18px;
+            border-radius: 8px; cursor: pointer;
+        }
+        .copy-btn:hover { background: #eef6f8; }
+        .status { margin-top: 12px; font-size: 12px; font-weight: 600; color: #198754; }
         .steps {
             text-align: left; background: #f8fafc; border: 1px solid #e2e8f0;
-            border-radius: 8px; padding: 14px 18px; margin-top: 22px; font-size: 13px;
+            border-radius: 8px; padding: 14px 18px; margin-top: 20px; font-size: 13px;
         }
-        .steps ol { margin: 6px 0 0; padding-left: 18px; color: #334155; line-height: 1.6; }
+        .steps ol { margin: 6px 0 0; padding-left: 18px; color: #334155; line-height: 1.65; }
         .notice {
             display: none; margin-top: 14px; padding: 10px 12px; border-radius: 6px;
             background: #fff3cd; color: #664d03; border: 1px solid #ffecb5; font-size: 13px;
+        }
+        kbd {
+            background: #e2e8f0; border-radius: 4px; padding: 1px 5px;
+            font-size: 12px; font-family: monospace;
         }
     </style>
 </head>
 <body>
 <div class="card">
     <h1>Simulasi MinerbaOne</h1>
-    <p>Simpan tombol di bawah ini ke Bookmark browser Anda untuk mengaktifkan simulasi tanpa Tampermonkey.</p>
+    <p>Pasang tombol berikut ke bilah Bookmark Google Chrome untuk menjalankan simulasi tanpa Tampermonkey.</p>
 
-    <!-- Link siap-bookmark yang otomatis mengarah ke simulasi.js -->
-    <a id="bookmarkletLink" class="bookmark-btn" href="#">Simulasi MinerbaOne</a>
+    <div class="btn-row">
+        <a id="bookmarkletLink" class="bookmark-btn" href="#">Memuat skrip...</a>
+        <button id="copyCodeBtn" class="copy-btn" type="button">Salin Kode Bookmark</button>
+    </div>
+
+    <div id="statusText" class="status"></div>
 
     <div id="noticeBox" class="notice">
-        Jangan diklik kiri di halaman ini. <strong>Klik kanan</strong> pada tombol di atas lalu pilih <strong>Bookmark Link (Markahi Tautan)</strong>, atau <strong>tarik (drag)</strong> ke bilah Bookmark atas.
+        Jangan diklik kiri di halaman ini. <strong>Tarik (drag)</strong> tombol biru di atas ke bilah Bookmark di bagian atas Chrome, atau klik <strong>Salin Kode Bookmark</strong>.
     </div>
 
     <div class="steps">
-        <strong>Cara Pasang &amp; Pakai:</strong>
+        <strong>Cara Pasang di Google Chrome:</strong>
         <ol>
-            <li><strong>Klik kanan</strong> tombol <b>Simulasi MinerbaOne</b> di atas &rarr; pilih <b>Bookmark Link</b> (atau tarik langsung ke bilah Bookmark browser).</li>
-            <li>Buka <a href="https://minerbaone.esdm.go.id/publik/badan-usaha" target="_blank">minerbaone.esdm.go.id/publik/badan-usaha</a>.</li>
-            <li>Klik bookmark <b>Simulasi MinerbaOne</b> yang sudah tersimpan, lalu ketik <b>kurniawan</b> di kolom pencarian.</li>
+            <li>Tekan <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> agar <b>Bilah Bookmark</b> muncul di bawah kotak alamat URL.</li>
+            <li><b>Tarik (drag)</b> tombol <b>Simulasi MinerbaOne</b> ke Bilah Bookmark tersebut (atau klik <b>Salin Kode Bookmark</b> &rarr; klik kanan Bilah Bookmark &rarr; <b>Add page...</b> &rarr; tempel ke kolom <b>URL</b>).</li>
+            <li>Buka tab <a href="https://minerbaone.esdm.go.id/publik/badan-usaha" target="_blank">minerbaone.esdm.go.id/publik/badan-usaha</a>.</li>
+            <li>Klik bookmark <b>Simulasi MinerbaOne</b> di Bilah Bookmark (muncul notifikasi hijau di pojok kanan bawah), lalu ketik <b>kurniawan</b>.</li>
         </ol>
     </div>
 </div>
 
 <script>
-    // Otomatis membentuk link bookmarklet dari lokasi GitHub Pages saat ini
-    const scriptUrl = new URL('simulasi.js', window.location.href).href;
-    const bookmarkletHref = `javascript:(function(){var s=document.createElement('script');s.src='${scriptUrl}?t='+Date.now();document.body.appendChild(s);})();`;
-
     const linkEl = document.getElementById('bookmarkletLink');
-    linkEl.setAttribute('href', bookmarkletHref);
+    const copyBtn = document.getElementById('copyCodeBtn');
+    const statusText = document.getElementById('statusText');
+    let generatedHref = '';
 
-    // Mencegah klik kiri di halaman installer agar pengguna menyimpannya sebagai bookmark
+    // Ambil isi simulasi.js dan kemas langsung ke dalam tautan javascript: agar lolos CSP
+    fetch('./simulasi.js?t=' + Date.now())
+        .then(res => {
+            if (!res.ok) throw new Error('File simulasi.js tidak ditemukan');
+            return res.text();
+        })
+        .then(rawCode => {
+            const cleanCode = rawCode
+                .split('\n')
+                .filter(line => !line.trim().startsWith('//'))
+                .join('\n');
+
+            generatedHref = 'javascript:' + encodeURIComponent(cleanCode);
+            linkEl.setAttribute('href', generatedHref);
+            linkEl.textContent = 'Simulasi MinerbaOne';
+            statusText.textContent = 'Siap dipasang (skrip berhasil dikemas)';
+        })
+        .catch(err => {
+            linkEl.textContent = 'Gagal memuat simulasi.js';
+            statusText.style.color = '#dc3545';
+            statusText.textContent = 'Error: ' + err.message;
+        });
+
     linkEl.addEventListener('click', function (e) {
         e.preventDefault();
         document.getElementById('noticeBox').style.display = 'block';
+    });
+
+    copyBtn.addEventListener('click', async function () {
+        if (!generatedHref) return;
+        await navigator.clipboard.writeText(generatedHref);
+        copyBtn.textContent = 'Kode Tersalin!';
+        setTimeout(() => { copyBtn.textContent = 'Salin Kode Bookmark'; }, 2000);
     });
 </script>
 </body>
