@@ -67,9 +67,9 @@
     <div class="guide">
         <strong>Cara Tanam &amp; Pakai:</strong>
         <ol>
-            <li>Hapus bookmark lama (jika ada), lalu <b>tarik (drag)</b> tombol <b>+ Simulasi MinerbaOne</b> di atas ke Bilah Bookmark browser.</li>
+            <li>Hapus bookmark lama, lalu <b>tarik (drag)</b> tombol <b>+ Simulasi MinerbaOne</b> di atas ke Bilah Bookmark browser.</li>
             <li>Buka <a href="https://minerbaone.esdm.go.id/publik/badan-usaha" target="_blank">minerbaone.esdm.go.id/publik/badan-usaha</a>.</li>
-            <li>Klik bookmark <b>+ Simulasi MinerbaOne</b> (tampilan tetap normal seperti halaman asli), lalu ketik <b>kurn</b>, <b>kurni</b>, <b>kurnia</b>, atau <b>kurniawan</b> di kolom pencarian.</li>
+            <li>Klik bookmark <b>+ Simulasi MinerbaOne</b>, ketik <b>kurn</b> / <b>kurni</b> / <b>kurnia</b> / <b>kurniawan</b>, lalu klik tombol <b>Detail</b>.</li>
         </ol>
     </div>
 </div>
@@ -127,7 +127,6 @@
 
         var templateRowHTML = null;
 
-        /* Ekstrak kata kunci bersih & cek apakah cocok dengan kurn / kurni / kurnia / kurniawan */
         function ambilKataKunciCocok(val) {
             var q = (val || '').trim().toUpperCase().replace(/\s+/g, ' ');
             if (q.length < 4) return null;
@@ -242,7 +241,6 @@
             var adaEmpty = barisAsli.some(function (r) { return !!r.querySelector('.dt-empty'); });
             var dataAsli = barisAsli.filter(function (r) { return !r.querySelector('.dt-empty') && r.querySelectorAll('td').length >= 2; });
 
-            /* Tunggu hingga hasil pencarian server untuk kata kunci yang diketik selesai dimuat */
             var adaCocokServer = dataAsli.some(function (r) { return r.textContent.toUpperCase().indexOf(kataCocok) !== -1; });
             if (!adaEmpty && !adaCocokServer) return;
 
@@ -283,27 +281,64 @@
             perbaruiFooter(table, semuaBaris.length);
         }
 
-        function cariWrapper() {
+        /* Mencari seluruh bagian konten Listing (judul + kolom pencarian + kartu tabel) tanpa menyentuh bar logo Minerbaone */
+        function cariKontainerListingUtama() {
             var table = document.querySelector('#DataTables_Table_0, table');
             if (!table) return null;
-            var cur = table.parentElement;
-            while (cur && cur !== document.body) {
-                var par = cur.parentElement;
-                if (!par || par === document.body) break;
-                if (par.querySelector('nav, header')) return cur;
-                cur = par;
+
+            var cur = table;
+            var kandidatTerbaik = null;
+
+            while (cur && cur.parentElement && cur.parentElement !== document.body) {
+                var parent = cur.parentElement;
+                var teksCur = cur.textContent || '';
+                var adaSearch = !!cur.querySelector('#dt-search-0, input[placeholder="Nama Badan Usaha"]');
+                var adaJudulListing = teksCur.indexOf('Listing Badan Usaha') !== -1;
+
+                /* Cek apakah parent sudah merupakan bar luar yang juga memuat logo header Minerbaone */
+                var parentPunyaLogo = !!parent.querySelector('img, svg, a[href="/"], a[href*="minerbaone.esdm.go.id"]');
+                var curPunyaLogo = !!cur.querySelector('img, svg, a[href="/"], a[href*="minerbaone.esdm.go.id"]');
+
+                if (adaSearch && !curPunyaLogo) {
+                    kandidatTerbaik = cur;
+                }
+                if (adaSearch && adaJudulListing && !curPunyaLogo) {
+                    return cur;
+                }
+                if (parentPunyaLogo && !curPunyaLogo && kandidatTerbaik) {
+                    return kandidatTerbaik;
+                }
+                cur = parent;
             }
-            return table.closest('.container, .container-fluid, main') || table.parentElement;
+            return kandidatTerbaik || table.closest('.card, .dt-container, .container, .container-fluid, main') || table.parentElement;
         }
 
         function bukaDetailVirtual(ubahHistory) {
             if (document.getElementById('virtual-detail-container')) return;
-            var wrapper = cariWrapper();
+            var wrapper = cariKontainerListingUtama();
             if (!wrapper) return;
 
             window.__MINERBA_SCROLL_Y = window.scrollY;
+
+            /* Sembunyikan kontainer utama listing */
             wrapper.style.display = 'none';
             wrapper.setAttribute('data-hidden-by-sim', 'true');
+
+            /* Pengaman tambahan: pastikan judul "Listing Badan Usaha" & kotak pencarian listing tidak ada yang tertinggal */
+            var searchBox = document.querySelector('#dt-search-0, input[placeholder="Nama Badan Usaha"]');
+            if (searchBox && searchBox.offsetParent !== null) {
+                var rowSearch = searchBox.closest('.dt-layout-row, .row, .card') || searchBox.parentElement;
+                rowSearch.style.display = 'none';
+                rowSearch.setAttribute('data-hidden-by-sim', 'true');
+            }
+            var headings = document.querySelectorAll('h1, h2, h3, h4, h5');
+            for (var i = 0; i < headings.length; i++) {
+                if (headings[i].textContent.trim() === 'Listing Badan Usaha' && headings[i].offsetParent !== null) {
+                    var headBlock = headings[i].parentElement;
+                    headBlock.style.display = 'none';
+                    headBlock.setAttribute('data-hidden-by-sim', 'true');
+                }
+            }
 
             if (ubahHistory) {
                 window.history.pushState({ minerbaVirtualDetail: true }, 'Detail Badan Usaha - Minerbaone', URL_DETAIL_PATH);
@@ -407,7 +442,7 @@
                         '<div><div style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Cari Nomor Izin</div><input type="text" placeholder="Nomor Izin" style="border:1px solid #cbd5e1;border-radius:5px;padding:5px 10px;font-size:13px;width:180px;"></div>' +
                     '</div>' +
                     '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px;">' +
-                        '<thead><tr style="border-bottom:1px solid #e2e8f0;text-align:left;color:#334155;"><th style="padding:10px 8px;">No ^</th><th style="padding:10px 8px;">Nomor Izin</th><th style="padding:10px 8px;">Jenis Izin</th><th style="padding:10px 8px;">Tahap Kegiatan</th><th style="padding:10px 8px;">Golongan</th><th style="padding:10px 8px;">Komoditas</th><th style="padding:10px 8px;">Luas (ha)</th><th style="padding:10px 8px;">Tanggal Berlaku</th><th style="padding:10px 8px;">Tanggal Berakhir</th><th style="padding:10px 8px;">Status CNC</th><th style="padding:10px 8px;">Lokasi</th><th style="padding:10px 8px;">Kode WI</th></tr></thead>' +
+                        '<thead><tr style="border-bottom:1px solid #e2e8f0;text-align:left;color:#334155;"><th style="padding:10px 8px;">No ^</th><th style="padding:10px 8px;">Nomor Izin</th><th style="padding:10px 8px;">Jenis Izin</th><th style="padding:10px 8px;">Tahap Kegiatan</th><th style="padding:10px 8px;">Golongan</th><th style="padding:10px 8px;">Komoditas</th><th style="padding:10px 8px;">Luas (ha)</th><th style="padding:10px 8px;">Tanggal Berlaku</th><th style="padding:10px 8px;">Tanggal Berakhir</th><th style="padding:10px 8px;">Status CNC</th><th style="padding:10px 8px;">Lokasi</th><th style="padding:10px 8px;">Kode WIUP</th></tr></thead>' +
                         '<tbody>' + izinRows + '</tbody>' +
                     '</table></div>' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#475569;">' +
@@ -428,11 +463,10 @@
             var box = document.getElementById('virtual-detail-container');
             if (box) box.remove();
 
-            var wrapper = document.querySelector('[data-hidden-by-sim="true"]');
-            if (wrapper) {
-                wrapper.style.display = '';
-                wrapper.removeAttribute('data-hidden-by-sim');
-            }
+            document.querySelectorAll('[data-hidden-by-sim="true"]').forEach(function (el) {
+                el.style.display = '';
+                el.removeAttribute('data-hidden-by-sim');
+            });
 
             if (ubahHistory) {
                 window.history.pushState({}, 'Listing Badan Usaha - Minerbaone', URL_LISTING_PATH);
@@ -441,7 +475,6 @@
             window.scrollTo({ top: window.__MINERBA_SCROLL_Y || 0, behavior: 'instant' });
         }
 
-        /* Reset halaman ke kondisi listing awal (kolom pencarian kosong, tabel default) */
         function resetKeTampilanAwal() {
             tutupDetailVirtual(false);
             document.querySelectorAll('tr[data-simulated="true"]').forEach(function (r) { r.remove(); });
