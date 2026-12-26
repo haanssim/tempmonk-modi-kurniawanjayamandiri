@@ -281,64 +281,56 @@
             perbaruiFooter(table, semuaBaris.length);
         }
 
-        /* Mencari seluruh bagian konten Listing (judul + kolom pencarian + kartu tabel) tanpa menyentuh bar logo Minerbaone */
-        function cariKontainerListingUtama() {
-            var table = document.querySelector('#DataTables_Table_0, table');
-            if (!table) return null;
+        /* Menemukan pembungkus utama seluruh halaman Listing (tepat di bawah bar logo Minerbaone) */
+        function cariPembungkusHalamanListing() {
+            var target = null;
+            var allEls = document.querySelectorAll('h1, h2, h3, h4, h5, div, span');
+            for (var i = 0; i < allEls.length; i++) {
+                if (allEls[i].children.length === 0 && allEls[i].textContent.trim() === 'Listing Badan Usaha') {
+                    target = allEls[i];
+                    break;
+                }
+            }
+            if (!target) {
+                target = document.querySelector('#DataTables_Table_0, table');
+            }
+            if (!target) return null;
 
-            var cur = table;
-            var kandidatTerbaik = null;
-
+            /* Telusuri ke atas sampai tepat sebelum container yang juga memuat header/navbar Minerbaone */
+            var cur = target;
             while (cur && cur.parentElement && cur.parentElement !== document.body) {
                 var parent = cur.parentElement;
-                var teksCur = cur.textContent || '';
-                var adaSearch = !!cur.querySelector('#dt-search-0, input[placeholder="Nama Badan Usaha"]');
-                var adaJudulListing = teksCur.indexOf('Listing Badan Usaha') !== -1;
+                var adaHeaderDiParent = !!parent.querySelector('header, nav');
+                var punyaSaudaraAtas = false;
 
-                /* Cek apakah parent sudah merupakan bar luar yang juga memuat logo header Minerbaone */
-                var parentPunyaLogo = !!parent.querySelector('img, svg, a[href="/"], a[href*="minerbaone.esdm.go.id"]');
-                var curPunyaLogo = !!cur.querySelector('img, svg, a[href="/"], a[href*="minerbaone.esdm.go.id"]');
-
-                if (adaSearch && !curPunyaLogo) {
-                    kandidatTerbaik = cur;
+                for (var j = 0; j < parent.children.length; j++) {
+                    var child = parent.children[j];
+                    if (child !== cur && child.offsetHeight > 0) {
+                        var rectChild = child.getBoundingClientRect();
+                        var rectCur = cur.getBoundingClientRect();
+                        if (rectChild.bottom <= rectCur.top + 5) {
+                            punyaSaudaraAtas = true;
+                            break;
+                        }
+                    }
                 }
-                if (adaSearch && adaJudulListing && !curPunyaLogo) {
+
+                if (adaHeaderDiParent || punyaSaudaraAtas) {
                     return cur;
-                }
-                if (parentPunyaLogo && !curPunyaLogo && kandidatTerbaik) {
-                    return kandidatTerbaik;
                 }
                 cur = parent;
             }
-            return kandidatTerbaik || table.closest('.card, .dt-container, .container, .container-fluid, main') || table.parentElement;
+            return cur;
         }
 
         function bukaDetailVirtual(ubahHistory) {
             if (document.getElementById('virtual-detail-container')) return;
-            var wrapper = cariKontainerListingUtama();
-            if (!wrapper) return;
+            var mainListingBlock = cariPembungkusHalamanListing();
+            if (!mainListingBlock || !mainListingBlock.parentElement) return;
 
             window.__MINERBA_SCROLL_Y = window.scrollY;
-
-            /* Sembunyikan kontainer utama listing */
-            wrapper.style.display = 'none';
-            wrapper.setAttribute('data-hidden-by-sim', 'true');
-
-            /* Pengaman tambahan: pastikan judul "Listing Badan Usaha" & kotak pencarian listing tidak ada yang tertinggal */
-            var searchBox = document.querySelector('#dt-search-0, input[placeholder="Nama Badan Usaha"]');
-            if (searchBox && searchBox.offsetParent !== null) {
-                var rowSearch = searchBox.closest('.dt-layout-row, .row, .card') || searchBox.parentElement;
-                rowSearch.style.display = 'none';
-                rowSearch.setAttribute('data-hidden-by-sim', 'true');
-            }
-            var headings = document.querySelectorAll('h1, h2, h3, h4, h5');
-            for (var i = 0; i < headings.length; i++) {
-                if (headings[i].textContent.trim() === 'Listing Badan Usaha' && headings[i].offsetParent !== null) {
-                    var headBlock = headings[i].parentElement;
-                    headBlock.style.display = 'none';
-                    headBlock.setAttribute('data-hidden-by-sim', 'true');
-                }
-            }
+            mainListingBlock.style.display = 'none';
+            mainListingBlock.setAttribute('data-hidden-by-sim', 'true');
 
             if (ubahHistory) {
                 window.history.pushState({ minerbaVirtualDetail: true }, 'Detail Badan Usaha - Minerbaone', URL_DETAIL_PATH);
@@ -347,111 +339,144 @@
 
             var dirRows = DATA.direksi.map(function (item) {
                 return '<tr style="border-bottom:1px solid #f1f5f9;">' +
-                    '<td style="padding:10px 8px;">' + item.no + '</td>' +
-                    '<td style="padding:10px 8px;">' + item.nama + '</td>' +
-                    '<td style="padding:10px 8px;">' + item.mulai + '</td>' +
-                    '<td style="padding:10px 8px;">' + item.akhir + '</td>' +
-                    '<td style="padding:10px 8px;">' + item.jabatan + '</td>' +
+                    '<td style="padding:12px 10px;">' + item.no + '</td>' +
+                    '<td style="padding:12px 10px;">' + item.nama + '</td>' +
+                    '<td style="padding:12px 10px;">' + item.mulai + '</td>' +
+                    '<td style="padding:12px 10px;">' + item.akhir + '</td>' +
+                    '<td style="padding:12px 10px;">' + item.jabatan + '</td>' +
                     '</tr>';
             }).join('');
 
             var izinRows = DATA.perizinan.map(function (p) {
                 return '<tr style="border-bottom:1px solid #f1f5f9;">' +
-                    '<td style="padding:10px 8px;">' + p.no + '</td>' +
-                    '<td style="padding:10px 8px;">' + p.nomorIzin + '</td>' +
-                    '<td style="padding:10px 8px;">' + p.jenisIzin + '</td>' +
-                    '<td style="padding:10px 8px;">' + p.tahapKegiatan + '</td>' +
-                    '<td style="padding:10px 8px;">' + p.golongan + '</td>' +
-                    '<td style="padding:10px 8px;">' + p.komoditas + '</td>' +
-                    '<td style="padding:10px 8px;">' + p.luas + '</td>' +
-                    '<td style="padding:10px 8px;">' + p.tanggalBerlaku + '</td>' +
-                    '<td style="padding:10px 8px;">' + p.tanggalBerakhir + '</td>' +
-                    '<td style="padding:10px 8px;">' + p.statusCnc + '</td>' +
-                    '<td style="padding:10px 8px;">' + p.lokasi + '</td>' +
-                    '<td style="padding:10px 8px;">' + p.kodeWiup + '</td>' +
+                    '<td style="padding:12px 8px;">' + p.no + '</td>' +
+                    '<td style="padding:12px 8px;">' + p.nomorIzin + '</td>' +
+                    '<td style="padding:12px 8px;">' + p.jenisIzin + '</td>' +
+                    '<td style="padding:12px 8px;">' + p.tahapKegiatan + '</td>' +
+                    '<td style="padding:12px 8px;">' + p.golongan + '</td>' +
+                    '<td style="padding:12px 8px;">' + p.komoditas + '</td>' +
+                    '<td style="padding:12px 8px;">' + p.luas + '</td>' +
+                    '<td style="padding:12px 8px;">' + p.tanggalBerlaku + '</td>' +
+                    '<td style="padding:12px 8px;">' + p.tanggalBerakhir + '</td>' +
+                    '<td style="padding:12px 8px;">' + p.statusCnc + '</td>' +
+                    '<td style="padding:12px 8px;">' + p.lokasi + '</td>' +
+                    '<td style="padding:12px 8px;">' + p.kodeWiup + '</td>' +
                     '</tr>';
             }).join('');
 
             var box = document.createElement('div');
             box.id = 'virtual-detail-container';
-            box.style.cssText = 'max-width:1320px;margin:0 auto;padding:24px 20px 40px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#212529;';
+            box.style.cssText = 'max-width:1360px;margin:0 auto;padding:28px 24px 48px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1e293b;';
 
             box.innerHTML =
-                '<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:20px;">' +
-                    '<button id="btn-tutup-detail-virtual" type="button" style="width:28px;height:28px;border:1px solid #dee2e6;border-radius:5px;background:#fff;color:#6c757d;font-size:16px;cursor:pointer;margin-top:2px;">×</button>' +
-                    '<div><h4 style="margin:0;font-size:20px;font-weight:700;color:#1e293b;">Detail Badan Usaha</h4>' +
-                    '<div style="font-size:13px;color:#64748b;margin-top:2px;">Menampilkan semua Badan Usaha</div></div>' +
-                '</div>' +
-
-                '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:20px 24px;margin-bottom:20px;">' +
-                    '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f1f5f9;padding-bottom:12px;margin-bottom:16px;">' +
-                        '<span style="font-weight:600;font-size:15px;color:#1e293b;">Informasi Badan Usaha</span><span style="color:#64748b;">^</span>' +
-                    '</div>' +
-                    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px 32px;font-size:13px;">' +
-                        '<div style="display:grid;grid-template-columns:160px 1fr;gap:8px;"><span style="font-weight:600;color:#334155;">Nama Badan Usaha</span><span>' + DATA.namaBadanUsaha + '</span></div>' +
-                        '<div style="display:grid;grid-template-columns:160px 1fr;gap:8px;"><span style="font-weight:600;color:#334155;">Kode Badan Usaha</span><span>' + DATA.kodeBadanUsaha + '</span></div>' +
-                        '<div style="display:grid;grid-template-columns:160px 1fr;gap:8px;"><span style="font-weight:600;color:#334155;">Jenis Badan Usaha</span><span>' + DATA.jenisBadanUsaha + '</span></div>' +
-                        '<div style="display:grid;grid-template-columns:160px 1fr;gap:8px;"><span style="font-weight:600;color:#334155;">Kelurahan</span><span>' + DATA.kelurahan + '</span></div>' +
-                        '<div style="display:grid;grid-template-columns:160px 1fr;gap:8px;"><span style="font-weight:600;color:#334155;">NPWP</span><span>' + DATA.npwp + '</span></div>' +
-                        '<div style="display:grid;grid-template-columns:160px 1fr;gap:8px;"><span style="font-weight:600;color:#334155;">RT/RW</span><span>' + DATA.rtRw + '</span></div>' +
-                        '<div style="display:grid;grid-template-columns:160px 1fr;gap:8px;"><span style="font-weight:600;color:#334155;">Kode Pos</span><span>' + DATA.kodePos + '</span></div>' +
-                        '<div style="display:grid;grid-template-columns:160px 1fr;gap:8px;"><span style="font-weight:600;color:#334155;">Alamat</span><span style="line-height:1.5;">' + DATA.alamat + '</span></div>' +
+                /* Judul Detail Badan Usaha */
+                '<div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:24px;">' +
+                    '<button id="btn-tutup-detail-virtual" type="button" title="Kembali ke Listing" style="width:28px;height:28px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;color:#64748b;font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:3px;">×</button>' +
+                    '<div>' +
+                        '<h4 style="margin:0;font-size:22px;font-weight:700;color:#0f2942;line-height:1.2;">Detail Badan Usaha</h4>' +
+                        '<div style="font-size:13px;color:#64748b;margin-top:4px;">Menampilkan semua Badan Usaha</div>' +
                     '</div>' +
                 '</div>' +
 
-                '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:20px 24px;margin-bottom:20px;">' +
-                    '<div style="font-weight:600;font-size:15px;color:#1e293b;">Susunan Direksi dan Komisaris</div>' +
-                    '<div style="font-size:12px;color:#64748b;margin:2px 0 14px;">Data Susunan Kepengurusan yang masih menjabat</div>' +
-                    '<div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:13px;color:#475569;">' +
-                        '<div><select style="border:1px solid #cbd5e1;border-radius:5px;padding:4px 8px;background:#fff;margin-right:6px;"><option>25</option></select> per halaman</div>' +
-                        '<input type="text" placeholder="Cari" style="border:1px solid #cbd5e1;border-radius:5px;padding:5px 10px;font-size:13px;width:180px;">' +
+                /* Card 1: Informasi Badan Usaha (2 Kolom Sejajar Persis Asli) */
+                '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:22px 28px;margin-bottom:22px;">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f1f5f9;padding-bottom:14px;margin-bottom:20px;">' +
+                        '<span style="font-weight:700;font-size:15px;color:#0f2942;">Informasi Badan Usaha</span>' +
+                        '<span style="color:#64748b;font-size:13px;">^</span>' +
                     '</div>' +
-                    '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px;">' +
-                        '<thead><tr style="border-bottom:1px solid #e2e8f0;text-align:left;color:#334155;"><th style="padding:10px 8px;width:60px;">No. ^</th><th style="padding:10px 8px;">Nama Direksi</th><th style="padding:10px 8px;">Mulai Menjabat</th><th style="padding:10px 8px;">Akhir Menjabat</th><th style="padding:10px 8px;">Jabatan</th></tr></thead>' +
+                    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:22px 48px;font-size:13px;">' +
+                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                            '<span style="font-weight:700;color:#1e293b;">Nama Badan Usaha</span>' +
+                            '<span style="color:#334155;">' + DATA.namaBadanUsaha + '</span>' +
+                        '</div>' +
+                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                            '<span style="font-weight:700;color:#1e293b;">Kode Badan Usaha</span>' +
+                            '<span style="color:#334155;">' + DATA.kodeBadanUsaha + '</span>' +
+                        '</div>' +
+                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                            '<span style="font-weight:700;color:#1e293b;">Jenis Badan Usaha</span>' +
+                            '<span style="color:#334155;">' + DATA.jenisBadanUsaha + '</span>' +
+                        '</div>' +
+                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                            '<span style="font-weight:700;color:#1e293b;">Kelurahan</span>' +
+                            '<span style="color:#334155;">' + DATA.kelurahan + '</span>' +
+                        '</div>' +
+                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                            '<span style="font-weight:700;color:#1e293b;">NPWP</span>' +
+                            '<span style="color:#334155;">' + DATA.npwp + '</span>' +
+                        '</div>' +
+                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                            '<span style="font-weight:700;color:#1e293b;">RT/RW</span>' +
+                            '<span style="color:#334155;">' + DATA.rtRw + '</span>' +
+                        '</div>' +
+                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                            '<span style="font-weight:700;color:#1e293b;">Kode Pos</span>' +
+                            '<span style="color:#334155;">' + DATA.kodePos + '</span>' +
+                        '</div>' +
+                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                            '<span style="font-weight:700;color:#1e293b;">Alamat</span>' +
+                            '<span style="color:#334155;line-height:1.55;">' + DATA.alamat + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+
+                /* Card 2: Susunan Direksi dan Komisaris */
+                '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:22px 28px;margin-bottom:22px;">' +
+                    '<div style="font-weight:700;font-size:15px;color:#0f2942;">Susunan Direksi dan Komisaris</div>' +
+                    '<div style="font-size:12px;color:#64748b;margin:3px 0 16px;">Data Susunan Kepengurusan yang masih menjabat</div>' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:13px;color:#475569;">' +
+                        '<div><select style="border:1px solid #cbd5e1;border-radius:6px;padding:5px 10px;background:#fff;margin-right:6px;"><option>25</option></select> per halaman</div>' +
+                        '<input type="text" placeholder="Cari" style="border:1px solid #cbd5e1;border-radius:6px;padding:6px 12px;font-size:13px;width:200px;">' +
+                    '</div>' +
+                    '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px;">' +
+                        '<thead><tr style="border-bottom:1px solid #e2e8f0;text-align:left;color:#334155;"><th style="padding:10px;width:60px;">No. ^</th><th style="padding:10px;">Nama Direksi</th><th style="padding:10px;">Mulai Menjabat</th><th style="padding:10px;">Akhir Menjabat</th><th style="padding:10px;">Jabatan</th></tr></thead>' +
                         '<tbody>' + dirRows + '</tbody>' +
                     '</table></div>' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#475569;">' +
                         '<div>Menampilkan data 1 sampai 2 dari 2 data</div>' +
-                        '<div style="display:flex;gap:6px;align-items:center;"><span style="color:#94a3b8;padding:4px 6px;">«</span><span style="color:#94a3b8;padding:4px 6px;">‹</span><span style="background:#0f4c5c;color:#fff;padding:4px 10px;border-radius:5px;font-weight:600;">1</span><span style="color:#94a3b8;padding:4px 6px;">›</span><span style="color:#94a3b8;padding:4px 6px;">»</span></div>' +
+                        '<div style="display:flex;gap:6px;align-items:center;"><span style="color:#94a3b8;padding:4px 6px;">«</span><span style="color:#94a3b8;padding:4px 6px;">‹</span><span style="background:#0f4c5c;color:#fff;padding:5px 11px;border-radius:6px;font-weight:600;">1</span><span style="color:#94a3b8;padding:4px 6px;">›</span><span style="color:#94a3b8;padding:4px 6px;">»</span></div>' +
                     '</div>' +
                 '</div>' +
 
-                '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:20px 24px;margin-bottom:20px;">' +
-                    '<div style="font-weight:600;font-size:15px;color:#1e293b;">Pemegang Kepemilikan Saham</div>' +
-                    '<div style="font-size:12px;color:#64748b;margin:2px 0 14px;">Data Pemegang Saham</div>' +
-                    '<div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:13px;color:#475569;">' +
-                        '<div><select style="border:1px solid #cbd5e1;border-radius:5px;padding:4px 8px;background:#fff;margin-right:6px;"><option>25</option></select> per halaman</div>' +
-                        '<input type="text" placeholder="Cari" style="border:1px solid #cbd5e1;border-radius:5px;padding:5px 10px;font-size:13px;width:180px;">' +
+                /* Card 3: Pemegang Kepemilikan Saham */
+                '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:22px 28px;margin-bottom:22px;">' +
+                    '<div style="font-weight:700;font-size:15px;color:#0f2942;">Pemegang Kepemilikan Saham</div>' +
+                    '<div style="font-size:12px;color:#64748b;margin:3px 0 16px;">Data Pemegang Saham</div>' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:13px;color:#475569;">' +
+                        '<div><select style="border:1px solid #cbd5e1;border-radius:6px;padding:5px 10px;background:#fff;margin-right:6px;"><option>25</option></select> per halaman</div>' +
+                        '<input type="text" placeholder="Cari" style="border:1px solid #cbd5e1;border-radius:6px;padding:6px 12px;font-size:13px;width:200px;">' +
                     '</div>' +
-                    '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px;">' +
-                        '<thead><tr style="border-bottom:1px solid #e2e8f0;text-align:left;color:#334155;"><th style="padding:10px 8px;width:60px;">No. ^</th><th style="padding:10px 8px;">Jenis Kepemilikan</th><th style="padding:10px 8px;">Nama</th><th style="padding:10px 8px;">Kewarganegaraan</th><th style="padding:10px 8px;">Asal Negara</th><th style="padding:10px 8px;">Persentase Saham</th></tr></thead>' +
-                        '<tbody><tr style="border-bottom:1px solid #f1f5f9;"><td colspan="6" style="padding:18px 8px;text-align:center;color:#64748b;">Tidak ada data</td></tr></tbody>' +
+                    '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px;">' +
+                        '<thead><tr style="border-bottom:1px solid #e2e8f0;text-align:left;color:#334155;"><th style="padding:10px;width:60px;">No. ^</th><th style="padding:10px;">Jenis Kepemilikan</th><th style="padding:10px;">Nama</th><th style="padding:10px;">Kewarganegaraan</th><th style="padding:10px;">Asal Negara</th><th style="padding:10px;">Persentase Saham</th></tr></thead>' +
+                        '<tbody><tr style="border-bottom:1px solid #f1f5f9;"><td colspan="6" style="padding:18px 10px;text-align:center;color:#64748b;">Tidak ada data</td></tr></tbody>' +
                     '</table></div>' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#475569;">' +
                         '<div>Menampilkan data 0 sampai 0 dari 0 data</div>' +
-                        '<div style="display:flex;gap:6px;align-items:center;"><span style="color:#94a3b8;padding:4px 6px;">«</span><span style="color:#94a3b8;padding:4px 6px;">‹</span><span style="background:#0f4c5c;color:#fff;padding:4px 10px;border-radius:5px;font-weight:600;">1</span><span style="color:#94a3b8;padding:4px 6px;">›</span><span style="color:#94a3b8;padding:4px 6px;">»</span></div>' +
+                        '<div style="display:flex;gap:6px;align-items:center;"><span style="color:#94a3b8;padding:4px 6px;">«</span><span style="color:#94a3b8;padding:4px 6px;">‹</span><span style="background:#0f4c5c;color:#fff;padding:5px 11px;border-radius:6px;font-weight:600;">1</span><span style="color:#94a3b8;padding:4px 6px;">›</span><span style="color:#94a3b8;padding:4px 6px;">»</span></div>' +
                     '</div>' +
                 '</div>' +
 
-                '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:20px 24px;">' +
-                    '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f1f5f9;padding-bottom:12px;margin-bottom:14px;">' +
-                        '<span style="font-weight:600;font-size:15px;color:#1e293b;">Daftar Perizinan</span><span style="color:#64748b;">^</span>' +
+                /* Card 4: Daftar Perizinan */
+                '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:22px 28px;">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f1f5f9;padding-bottom:14px;margin-bottom:16px;">' +
+                        '<span style="font-weight:700;font-size:15px;color:#0f2942;">Daftar Perizinan</span>' +
+                        '<span style="color:#64748b;font-size:13px;">^</span>' +
                     '</div>' +
-                    '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px;font-size:13px;color:#475569;">' +
-                        '<div><select style="border:1px solid #cbd5e1;border-radius:5px;padding:4px 8px;background:#fff;margin-right:6px;"><option>10</option></select> per halaman</div>' +
-                        '<div><div style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Cari Nomor Izin</div><input type="text" placeholder="Nomor Izin" style="border:1px solid #cbd5e1;border-radius:5px;padding:5px 10px;font-size:13px;width:180px;"></div>' +
+                    '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px;font-size:13px;color:#475569;">' +
+                        '<div><select style="border:1px solid #cbd5e1;border-radius:6px;padding:5px 10px;background:#fff;margin-right:6px;"><option>10</option></select> per halaman</div>' +
+                        '<div><div style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Cari Nomor Izin</div><input type="text" placeholder="Nomor Izin" style="border:1px solid #cbd5e1;border-radius:6px;padding:6px 12px;font-size:13px;width:200px;"></div>' +
                     '</div>' +
-                    '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px;">' +
-                        '<thead><tr style="border-bottom:1px solid #e2e8f0;text-align:left;color:#334155;"><th style="padding:10px 8px;">No ^</th><th style="padding:10px 8px;">Nomor Izin</th><th style="padding:10px 8px;">Jenis Izin</th><th style="padding:10px 8px;">Tahap Kegiatan</th><th style="padding:10px 8px;">Golongan</th><th style="padding:10px 8px;">Komoditas</th><th style="padding:10px 8px;">Luas (ha)</th><th style="padding:10px 8px;">Tanggal Berlaku</th><th style="padding:10px 8px;">Tanggal Berakhir</th><th style="padding:10px 8px;">Status CNC</th><th style="padding:10px 8px;">Lokasi</th><th style="padding:10px 8px;">Kode WIUP</th></tr></thead>' +
+                    '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px;">' +
+                        '<thead><tr style="border-bottom:1px solid #e2e8f0;text-align:left;color:#334155;"><th style="padding:10px 8px;">No ^</th><th style="padding:10px 8px;">Nomor Izin</th><th style="padding:10px 8px;">Jenis Izin</th><th style="padding:10px 8px;">Tahap Kegiatan</th><th style="padding:10px 8px;">Golongan</th><th style="padding:10px 8px;">Komoditas</th><th style="padding:10px 8px;">Luas (ha)</th><th style="padding:10px 8px;">Tanggal Berlaku</th><th style="padding:10px 8px;">Tanggal Berakhir</th><th style="padding:10px 8px;">Status CNC</th><th style="padding:10px 8px;">Lokasi</th><th style="padding:10px 8px;">Kode WI</th></tr></thead>' +
                         '<tbody>' + izinRows + '</tbody>' +
                     '</table></div>' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#475569;">' +
                         '<div>Menampilkan data 1 sampai 1 dari 1 data</div>' +
-                        '<div style="display:flex;gap:6px;align-items:center;"><span style="color:#94a3b8;padding:4px 6px;">«</span><span style="color:#94a3b8;padding:4px 6px;">‹</span><span style="background:#0f4c5c;color:#fff;padding:4px 10px;border-radius:5px;font-weight:600;">1</span><span style="color:#94a3b8;padding:4px 6px;">›</span><span style="color:#94a3b8;padding:4px 6px;">»</span></div>' +
+                        '<div style="display:flex;gap:6px;align-items:center;"><span style="color:#94a3b8;padding:4px 6px;">«</span><span style="color:#94a3b8;padding:4px 6px;">‹</span><span style="background:#0f4c5c;color:#fff;padding:5px 11px;border-radius:6px;font-weight:600;">1</span><span style="color:#94a3b8;padding:4px 6px;">›</span><span style="color:#94a3b8;padding:4px 6px;">»</span></div>' +
                     '</div>' +
                 '</div>';
 
-            wrapper.parentElement.insertBefore(box, wrapper.nextSibling);
+            mainListingBlock.parentElement.insertBefore(box, mainListingBlock.nextSibling);
             window.scrollTo({ top: 0, behavior: 'instant' });
 
             document.getElementById('btn-tutup-detail-virtual').addEventListener('click', function () {
