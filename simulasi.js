@@ -111,10 +111,9 @@
                 <td>${DATA_SIMULASI.jenisBadanUsaha}</td>
                 <td>${DATA_SIMULASI.perizinan[0].jenisIzin}</td>
                 <td>${DATA_SIMULASI.alamat}</td>
-                <td><button type="button" class="btn btn-sm btn-primary">Detail</button></td>
+                <td><button type="button" style="background:#0d4754;color:#fff;border:none;padding:6px 16px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;">Detail</button></td>
             `;
         }
-
         row.setAttribute('data-simulated', 'true');
         const detailBtn = row.querySelector('a, button');
         if (detailBtn && detailBtn.tagName === 'A') {
