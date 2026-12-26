@@ -54,7 +54,7 @@
 </head>
 <body>
 <div class="card">
-    <h1>Simulasi MinerbaOne</h1>
+    <h1>Simulasi MinerbaOne (v2.2)</h1>
     <p>Tarik tombol di bawah ini ke bilah Bookmark bagian atas browser Anda agar langsung tertanam.</p>
 
     <div class="action-area">
@@ -67,9 +67,9 @@
     <div class="guide">
         <strong>Cara Tanam &amp; Pakai:</strong>
         <ol>
-            <li>Hapus bookmark lama, lalu <b>tarik (drag)</b> tombol <b>+ Simulasi MinerbaOne</b> di atas ke Bilah Bookmark browser.</li>
+            <li><b>Hapus bookmark lama</b> di Bilah Bookmark, lalu <b>tarik (drag)</b> tombol <b>+ Simulasi MinerbaOne</b> di atas ke Bilah Bookmark.</li>
             <li>Buka <a href="https://minerbaone.esdm.go.id/publik/badan-usaha" target="_blank">minerbaone.esdm.go.id/publik/badan-usaha</a>.</li>
-            <li>Klik bookmark <b>+ Simulasi MinerbaOne</b>, ketik <b>kurn</b> / <b>kurni</b> / <b>kurnia</b> / <b>kurniawan</b>, lalu klik tombol <b>Detail</b>.</li>
+            <li>Klik bookmark <b>+ Simulasi MinerbaOne</b> (pastikan muncul notifikasi <b>v2.2</b>), ketik <b>kurniawan</b>, lalu klik <b>Detail</b>.</li>
         </ol>
     </div>
 </div>
@@ -281,56 +281,41 @@
             perbaruiFooter(table, semuaBaris.length);
         }
 
-        /* Menemukan pembungkus utama seluruh halaman Listing (tepat di bawah bar logo Minerbaone) */
-        function cariPembungkusHalamanListing() {
-            var target = null;
-            var allEls = document.querySelectorAll('h1, h2, h3, h4, h5, div, span');
-            for (var i = 0; i < allEls.length; i++) {
-                if (allEls[i].children.length === 0 && allEls[i].textContent.trim() === 'Listing Badan Usaha') {
-                    target = allEls[i];
-                    break;
+        /* Menemukan bar header atas (logo Minerbaone) agar semua blok konten di bawahnya bisa disembunyikan utuh */
+        function cariBarLogoAtas() {
+            var topBar = document.querySelector('header, nav');
+            if (!topBar) {
+                var logo = document.querySelector('img[src*="logo" i], img[alt*="minerba" i], a[href="/"]');
+                if (logo) {
+                    topBar = logo.closest('header, nav, div');
                 }
             }
-            if (!target) {
-                target = document.querySelector('#DataTables_Table_0, table');
+            if (!topBar) return null;
+
+            while (topBar.parentElement && topBar.parentElement !== document.body && topBar.parentElement.children.length === 1) {
+                topBar = topBar.parentElement;
             }
-            if (!target) return null;
-
-            /* Telusuri ke atas sampai tepat sebelum container yang juga memuat header/navbar Minerbaone */
-            var cur = target;
-            while (cur && cur.parentElement && cur.parentElement !== document.body) {
-                var parent = cur.parentElement;
-                var adaHeaderDiParent = !!parent.querySelector('header, nav');
-                var punyaSaudaraAtas = false;
-
-                for (var j = 0; j < parent.children.length; j++) {
-                    var child = parent.children[j];
-                    if (child !== cur && child.offsetHeight > 0) {
-                        var rectChild = child.getBoundingClientRect();
-                        var rectCur = cur.getBoundingClientRect();
-                        if (rectChild.bottom <= rectCur.top + 5) {
-                            punyaSaudaraAtas = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (adaHeaderDiParent || punyaSaudaraAtas) {
-                    return cur;
-                }
-                cur = parent;
-            }
-            return cur;
+            return topBar;
         }
 
         function bukaDetailVirtual(ubahHistory) {
             if (document.getElementById('virtual-detail-container')) return;
-            var mainListingBlock = cariPembungkusHalamanListing();
-            if (!mainListingBlock || !mainListingBlock.parentElement) return;
+
+            var topBar = cariBarLogoAtas();
+            var hostParent = topBar && topBar.parentElement ? topBar.parentElement : document.body;
 
             window.__MINERBA_SCROLL_Y = window.scrollY;
-            mainListingBlock.style.display = 'none';
-            mainListingBlock.setAttribute('data-hidden-by-sim', 'true');
+
+            /* Sembunyikan seluruh elemen saudara di bawah bar logo Minerbaone */
+            var siblings = Array.prototype.slice.call(hostParent.children);
+            for (var i = 0; i < siblings.length; i++) {
+                var el = siblings[i];
+                if (el !== topBar && el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE' && el.id !== 'sim-toast-minerba') {
+                    el.dataset.prevDisplay = el.style.display || '';
+                    el.style.display = 'none';
+                    el.setAttribute('data-hidden-by-sim', 'true');
+                }
+            }
 
             if (ubahHistory) {
                 window.history.pushState({ minerbaVirtualDetail: true }, 'Detail Badan Usaha - Minerbaone', URL_DETAIL_PATH);
@@ -339,28 +324,28 @@
 
             var dirRows = DATA.direksi.map(function (item) {
                 return '<tr style="border-bottom:1px solid #f1f5f9;">' +
-                    '<td style="padding:12px 10px;">' + item.no + '</td>' +
-                    '<td style="padding:12px 10px;">' + item.nama + '</td>' +
-                    '<td style="padding:12px 10px;">' + item.mulai + '</td>' +
-                    '<td style="padding:12px 10px;">' + item.akhir + '</td>' +
-                    '<td style="padding:12px 10px;">' + item.jabatan + '</td>' +
+                    '<td style="padding:12px 10px;color:#334155;">' + item.no + '</td>' +
+                    '<td style="padding:12px 10px;color:#334155;">' + item.nama + '</td>' +
+                    '<td style="padding:12px 10px;color:#334155;">' + item.mulai + '</td>' +
+                    '<td style="padding:12px 10px;color:#334155;">' + item.akhir + '</td>' +
+                    '<td style="padding:12px 10px;color:#334155;">' + item.jabatan + '</td>' +
                     '</tr>';
             }).join('');
 
             var izinRows = DATA.perizinan.map(function (p) {
                 return '<tr style="border-bottom:1px solid #f1f5f9;">' +
-                    '<td style="padding:12px 8px;">' + p.no + '</td>' +
-                    '<td style="padding:12px 8px;">' + p.nomorIzin + '</td>' +
-                    '<td style="padding:12px 8px;">' + p.jenisIzin + '</td>' +
-                    '<td style="padding:12px 8px;">' + p.tahapKegiatan + '</td>' +
-                    '<td style="padding:12px 8px;">' + p.golongan + '</td>' +
-                    '<td style="padding:12px 8px;">' + p.komoditas + '</td>' +
-                    '<td style="padding:12px 8px;">' + p.luas + '</td>' +
-                    '<td style="padding:12px 8px;">' + p.tanggalBerlaku + '</td>' +
-                    '<td style="padding:12px 8px;">' + p.tanggalBerakhir + '</td>' +
-                    '<td style="padding:12px 8px;">' + p.statusCnc + '</td>' +
-                    '<td style="padding:12px 8px;">' + p.lokasi + '</td>' +
-                    '<td style="padding:12px 8px;">' + p.kodeWiup + '</td>' +
+                    '<td style="padding:12px 8px;color:#334155;">' + p.no + '</td>' +
+                    '<td style="padding:12px 8px;color:#334155;">' + p.nomorIzin + '</td>' +
+                    '<td style="padding:12px 8px;color:#334155;">' + p.jenisIzin + '</td>' +
+                    '<td style="padding:12px 8px;color:#334155;">' + p.tahapKegiatan + '</td>' +
+                    '<td style="padding:12px 8px;color:#334155;">' + p.golongan + '</td>' +
+                    '<td style="padding:12px 8px;color:#334155;">' + p.komoditas + '</td>' +
+                    '<td style="padding:12px 8px;color:#334155;">' + p.luas + '</td>' +
+                    '<td style="padding:12px 8px;color:#334155;">' + p.tanggalBerlaku + '</td>' +
+                    '<td style="padding:12px 8px;color:#334155;">' + p.tanggalBerakhir + '</td>' +
+                    '<td style="padding:12px 8px;color:#334155;">' + p.statusCnc + '</td>' +
+                    '<td style="padding:12px 8px;color:#334155;">' + p.lokasi + '</td>' +
+                    '<td style="padding:12px 8px;color:#334155;">' + p.kodeWiup + '</td>' +
                     '</tr>';
             }).join('');
 
@@ -369,9 +354,8 @@
             box.style.cssText = 'max-width:1360px;margin:0 auto;padding:28px 24px 48px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1e293b;';
 
             box.innerHTML =
-                /* Judul Detail Badan Usaha */
                 '<div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:24px;">' +
-                    '<button id="btn-tutup-detail-virtual" type="button" title="Kembali ke Listing" style="width:28px;height:28px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;color:#64748b;font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:3px;">×</button>' +
+                    '<button id="btn-tutup-detail-virtual" type="button" title="Kembali ke Listing" style="width:30px;height:30px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;color:#64748b;font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:2px;">×</button>' +
                     '<div>' +
                         '<h4 style="margin:0;font-size:22px;font-weight:700;color:#0f2942;line-height:1.2;">Detail Badan Usaha</h4>' +
                         '<div style="font-size:13px;color:#64748b;margin-top:4px;">Menampilkan semua Badan Usaha</div>' +
@@ -384,38 +368,38 @@
                         '<span style="font-weight:700;font-size:15px;color:#0f2942;">Informasi Badan Usaha</span>' +
                         '<span style="color:#64748b;font-size:13px;">^</span>' +
                     '</div>' +
-                    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:22px 48px;font-size:13px;">' +
-                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px 48px;font-size:13px;">' +
+                        '<div style="display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:baseline;">' +
                             '<span style="font-weight:700;color:#1e293b;">Nama Badan Usaha</span>' +
-                            '<span style="color:#334155;">' + DATA.namaBadanUsaha + '</span>' +
+                            '<span style="color:#475569;">' + DATA.namaBadanUsaha + '</span>' +
                         '</div>' +
-                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                        '<div style="display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:baseline;">' +
                             '<span style="font-weight:700;color:#1e293b;">Kode Badan Usaha</span>' +
-                            '<span style="color:#334155;">' + DATA.kodeBadanUsaha + '</span>' +
+                            '<span style="color:#475569;">' + DATA.kodeBadanUsaha + '</span>' +
                         '</div>' +
-                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                        '<div style="display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:baseline;">' +
                             '<span style="font-weight:700;color:#1e293b;">Jenis Badan Usaha</span>' +
-                            '<span style="color:#334155;">' + DATA.jenisBadanUsaha + '</span>' +
+                            '<span style="color:#475569;">' + DATA.jenisBadanUsaha + '</span>' +
                         '</div>' +
-                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                        '<div style="display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:baseline;">' +
                             '<span style="font-weight:700;color:#1e293b;">Kelurahan</span>' +
-                            '<span style="color:#334155;">' + DATA.kelurahan + '</span>' +
+                            '<span style="color:#475569;">' + DATA.kelurahan + '</span>' +
                         '</div>' +
-                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                        '<div style="display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:baseline;">' +
                             '<span style="font-weight:700;color:#1e293b;">NPWP</span>' +
-                            '<span style="color:#334155;">' + DATA.npwp + '</span>' +
+                            '<span style="color:#475569;">' + DATA.npwp + '</span>' +
                         '</div>' +
-                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                        '<div style="display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:baseline;">' +
                             '<span style="font-weight:700;color:#1e293b;">RT/RW</span>' +
-                            '<span style="color:#334155;">' + DATA.rtRw + '</span>' +
+                            '<span style="color:#475569;">' + DATA.rtRw + '</span>' +
                         '</div>' +
-                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                        '<div style="display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:baseline;">' +
                             '<span style="font-weight:700;color:#1e293b;">Kode Pos</span>' +
-                            '<span style="color:#334155;">' + DATA.kodePos + '</span>' +
+                            '<span style="color:#475569;">' + DATA.kodePos + '</span>' +
                         '</div>' +
-                        '<div style="display:grid;grid-template-columns:185px 1fr;gap:12px;align-items:baseline;">' +
+                        '<div style="display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:baseline;">' +
                             '<span style="font-weight:700;color:#1e293b;">Alamat</span>' +
-                            '<span style="color:#334155;line-height:1.55;">' + DATA.alamat + '</span>' +
+                            '<span style="color:#475569;line-height:1.55;">' + DATA.alamat + '</span>' +
                         '</div>' +
                     '</div>' +
                 '</div>' +
@@ -476,7 +460,12 @@
                     '</div>' +
                 '</div>';
 
-            mainListingBlock.parentElement.insertBefore(box, mainListingBlock.nextSibling);
+            if (topBar && topBar.parentElement === hostParent) {
+                hostParent.insertBefore(box, topBar.nextSibling);
+            } else {
+                hostParent.appendChild(box);
+            }
+
             window.scrollTo({ top: 0, behavior: 'instant' });
 
             document.getElementById('btn-tutup-detail-virtual').addEventListener('click', function () {
@@ -489,7 +478,8 @@
             if (box) box.remove();
 
             document.querySelectorAll('[data-hidden-by-sim="true"]').forEach(function (el) {
-                el.style.display = '';
+                el.style.display = el.dataset.prevDisplay || '';
+                delete el.dataset.prevDisplay;
                 el.removeAttribute('data-hidden-by-sim');
             });
 
@@ -547,7 +537,7 @@
         }
 
         resetKeTampilanAwal();
-        tampilkanNotifikasi('Mode Simulasi MinerbaOne Aktif');
+        tampilkanNotifikasi('Mode Simulasi MinerbaOne Aktif (v2.2)');
     }
 
     var bookmarkletHref = 'javascript:' + encodeURIComponent('(' + minerbaSimulationPayload.toString() + ')();');
